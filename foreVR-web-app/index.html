@@ -4,22 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>foreVR — Immersive Forest Navigator</title>
-<meta name="description" content="Professional forest inventory visualization, analytics and WebXR exploration.">
+<meta name="description" content="Professional forest inventory visualisation, analytics and WebXR exploration.">
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <link rel="stylesheet" href="css/styles.css">
-
 </head>
-<body>
-
-
-	
+<body>	
 <div id="app" class="app">
-  <!-- <header class="topbar glass"> -->
-    <!-- <div class="brand"><span class="brand-mark">f</span><div><strong>foreVR</strong><small>Immersive Forest Visualization</small></div></div> -->
-    <!-- <div class="top-status"><span class="status-dot"></span><span id="sceneStatus">Ready</span></div> -->
-    <!-- <div class="top-actions"><button id="enterVR" class="icon-btn" title="Enter immersive headset VR">◉ VR</button><button id="helpBtn" class="icon-btn info-btn" data-tip="Open the application guide">i</button></div> -->
-  <!-- </header> -->
-  <div class="sidebar glass">
+    <div class="sidebar glass">
 	<div class="brand"><div>
     <strong>fore<span style="color: #7fd8a0;">VR</span></strong><div><small>Immersive Forest Visualization</small><button id="helpBtn" class="info-btn" data-tip="Open the application guide">i</button></div></div></div>
 
@@ -62,7 +53,7 @@
     </section>
 	<div class="section"><div class="section-title">
           <span>ENVIRONMENT</span><button class="info-btn" data-tip="Change sun position and sky color for day and season timing impression. Add wind speed for a more realistic effect">i</button></div>
-		          
+		   <!-- TODO: add functionality -->       
 		  <label class="field" for="sunAz"><span>Sun azimuth<output id="sunAzOut">135°</output></span><input id="sunAz" type="range" min="0" max="360" value="135" /></label>
           <label class="field" for="sunEl"><span>Sun elevation<output id="sunElOut">45°</output></span><input id="sunEl" type="range" min="2" max="88" value="45" /></label>
           <label class="field" for="skyColor"><span>Sky colour<input id="skyColor" type="color" value="#87ceeb" /></label>
@@ -73,9 +64,7 @@
         <div class="section" id="treeInfo">
           <h2>Selected tree</h2>
           <dl id="infoBody"><dt>—</dt><dd>click a tree</dd></dl>
-        </div>
-	
-	
+        </div>	
   </div>
 
   <main class="workspace">
