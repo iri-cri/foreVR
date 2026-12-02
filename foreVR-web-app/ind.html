@@ -191,285 +191,124 @@
         .bottom .metricsWrap { grid-column: 1 / -1; }
       }
     </style>
-  
   </head>
 
   <body>
     <!-- ==================== UI ==================== -->
-   
-<body>
-  <button id="leftToggle" class="toggle" type="button"
-    aria-label="Toggle control panel"
-    onclick="document.body.classList.toggle('left-collapsed')">☰</button>
+    <button id="leftToggle" class="toggle" type="button" aria-label="Toggle control panel">☰</button>
+    <button id="bottomToggle" class="toggle" type="button" aria-label="Toggle analytics panel">▾</button>
 
-  <button id="bottomToggle" class="toggle" type="button"
-    aria-label="Toggle analytics panel"
-    onclick="document.body.classList.toggle('bottom-collapsed')">▾</button>
-
-  <div id="app" class="shell">
-
-    <!-- LEFT CONTROL PANEL -->
-    <aside class="panel left sidebar" id="leftPanel">
-
-      <div class="brand">
-        <h1>fore<span>VR</span></h1>
-        <p>Immersive Forest Visualization</p>
-        <div class="brand-actions">
-          <button id="enterVR" class="btn" type="button">◉ Enter VR</button>
-          <button id="helpBtn" class="info-btn" type="button"
-            data-tip="Open the application guide" title="Application guide">ⓘ</button>
-        </div>
-      </div>
-
-      <!-- INVENTORY DATA -->
-      <div class="section">
-        <div class="h-row">
-          <h2>Inventory data</h2>
-          <button class="info-btn" type="button"
-            data-tip="Upload forest inventory files">ⓘ</button>
+    <div class="shell">
+      <aside class="panel left" id="leftPanel">
+        <div class="brand">
+          <h1>fore<span>VR</span></h1>
+          <p>Virtual forest stand navigator</p>
         </div>
 
-        <label id="drop" class="drop dropzone">
-          <input id="fileInput" type="file"
-            accept=".csv,.txt,.json" multiple hidden>
-          <span>＋</span><br>
-          <b>Forest inventory file</b><br>
-          <small>Stand · year · species · code · DBH · height · X/Y</small>
-        </label>
-
-        <label id="standDataDrop" class="drop dropzone">
-          <input id="standDataFileInput" type="file"
-            accept=".csv,.txt,.json" hidden>
-          <span>＋</span><br>
-          <b>Stand data</b><br>
-          <small>One file with all trees · minimum: species + DBH</small>
-        </label>
-
-        <button id="sampleBtn" class="btn btn--ghost secondary-btn"
-          type="button">Generate sample stand</button>
-
-        <p id="uploadStatus" class="status">No inventory loaded</p>
-      </div>
-
-      <!-- STAND SELECTION -->
-      <div class="section">
-        <h2>Stand selection</h2>
-
-        <div class="row">
-          <label for="standSelect">Stand</label>
-          <select id="standSelect">
-            <option value="">No stands</option>
-          </select>
-        </div>
-
-        <div id="yearRow" class="row hidden">
-          <label for="yearSelect">Year</label>
-          <select id="yearSelect"></select>
-        </div>
-
-        <button id="compareBtn" class="btn btn--ghost secondary-btn"
-          type="button">Compare sites</button>
-      </div>
-
-      <!-- VISUALIZATION -->
-      <div class="section">
-        <h2>Visualization mode</h2>
-
-        <div class="seg segmented" role="group">
-          <button data-tree-mode="primitives" type="button"
-            aria-pressed="true" class="active">3D trees</button>
-          <button data-tree-mode="sprites" type="button"
-            aria-pressed="false">Sprites</button>
-        </div>
-      </div>
-
-      <!-- NAVIGATION -->
-      <div class="section">
-        <h2>Navigation</h2>
-
-        <div class="seg segmented" role="group">
-          <button data-nav-mode="terrain" type="button"
-            class="active">Terrain walk</button>
-          <button data-nav-mode="fly" type="button">Fly over</button>
-        </div>
-
-        <p class="hint">
-          WASD / controller thumbstick · mouse look ·
-          R/F vertical in fly mode
-        </p>
-
-        <button id="resetView" class="btn btn--ghost secondary-btn"
-          type="button">Reset viewer position</button>
-      </div>
-
-      <!-- TERRAIN -->
-      <div class="section">
-        <h2>Terrain</h2>
-
-        <div class="row">
-          <label for="elevation">Elevation</label>
-          <input id="elevation" type="range"
-            min="0" max="2500" value="950">
-          <output id="elevationOut">950 m</output>
-        </div>
-
-        <div class="hint">
-          <span id="terrainType">Gentle terrain</span>
-          · <span id="terrainRule">shape only</span>
-        </div>
-      </div>
-
-      <!-- THINNING -->
-      <div class="section">
-        <h2>Thinning</h2>
-
-        <div class="radios">
-          <label>
-            <input type="radio" name="thinDir"
-              value="below" checked>
-            From below
-          </label>
-
-          <label>
-            <input type="radio" name="thinDir"
-              value="above">
-            From above
-          </label>
-        </div>
-
-        <div class="row">
-          <label for="thin">Removed</label>
-          <input id="thin" type="range"
-            min="0" max="100" value="0">
-          <output id="thinOut">0%</output>
-        </div>
-
-        <p id="thinLine" class="hint">0 trees removed</p>
-      </div>
-
-      <!-- SELECTED TREE INFORMATION -->
-      <div class="section" id="treeInfo">
-        <h2>Selected tree</h2>
-        <dl id="infoBody">
-          <dt>—</dt>
-          <dd>Click a tree</dd>
-        </dl>
-      </div>
-
-    </aside>
-
-    <!-- MAIN 3D VIEW -->
-    <main class="workspace">
-      <div class="viewer-card">
-
-        <div class="viewer-overlay">
-          <div class="viewer-title">
-            <span class="live-pill">LIVE</span>
-            <span id="standTitle">Sample stand</span>
+        <div class="section">
+          <div class="h-row">
+            <h2>Inventory data</h2>
+            <button id="uploadInfo" class="info-btn" type="button" aria-label="Upload format help" title="File format help">ⓘ</button>
           </div>
+          <div id="drop" class="drop">Drop a CSV here<br />or click to browse</div>
+          <input id="csvInput" type="file" accept=".csv,.txt" hidden />
+          <button id="sampleBtn" class="btn btn--ghost" type="button">Generate sample stand</button>
+          <p id="status" class="status">Loading…</p>
+          <p class="hint">CSV: <code>species,dbh,height,x,z</code> — x/z optional.<br />WASD to walk · drag to look · click a tree.</p>
+        </div>
 
-          <div class="viewer-tools">
-            <span id="navModeLabel">Terrain walk</span>
-            <span id="viewerCoords">x 0.0 · z 0.0</span>
+        <div class="section">
+          <h2>Visualisation mode</h2>
+          <div class="seg" role="group" aria-label="Visualisation mode">
+            <button id="modePrimitives" type="button" aria-pressed="false">3D primitives</button>
+            <button id="modeSprites" type="button" aria-pressed="true">Sprites</button>
           </div>
+          <p class="hint">Mode A builds each tree from cones, cylinders and spheres. Mode B uses species/diameter-class billboard sprites that always face the camera.</p>
         </div>
 
-        <!-- TREE SELECTION POPUP -->
-        <div id="treePopup" class="openable">
-          <header>
-            <h3 id="popupCommon">Tree</h3>
-            <button id="popupClose" class="close popup-close"
-              type="button" aria-label="Close">✕</button>
-          </header>
-
-          <div id="popupSci" class="popup-sci"></div>
-          <dl id="popupBody"></dl>
+        <div class="section">
+          <div class="h-row">
+            <h2>Thinning</h2>
+            <button id="thinInfo" class="info-btn" type="button" aria-label="Thinning help" title="Thinning help">ⓘ</button>
+          </div>
+          <div class="radios">
+            <label><input type="radio" name="thinMode" id="thinBelow" value="below" checked /> From below</label>
+            <label><input type="radio" name="thinMode" id="thinAbove" value="above" /> From above</label>
+          </div>
+          <div class="row">
+            <label for="thinning">Removed</label>
+            <input id="thinning" type="range" min="0" max="100" step="1" value="0" title="0% of trees removed" />
+            <output id="thinningOut">0%</output>
+          </div>
+          <p class="hint" id="thinSummary">0 of 0 trees removed.</p>
         </div>
 
-      </div>
-    </main>
-
-    <!-- BOTTOM ANALYTICS PANEL -->
-    <section class="panel bottom analytics" id="bottomPanel">
-
-      <!-- MAP -->
-      <div class="map-panel">
-        <h2>Top-down map</h2>
-
-        <div class="panel-head">
-          <span class="muted" id="mapCount">0 visual trees</span>
+        <div class="section">
+          <h2>Environment</h2>
+          <div class="row"><label for="sunAz">Sun azimuth</label><input id="sunAz" type="range" min="0" max="360" value="135" /><output id="sunAzOut">135°</output></div>
+          <div class="row"><label for="sunEl">Sun elevation</label><input id="sunEl" type="range" min="2" max="88" value="45" /><output id="sunElOut">45°</output></div>
+          <div class="row"><label for="skyColor">Sky colour</label><input id="skyColor" type="color" value="#87ceeb" /></div>
+          <div class="row"><label for="windOn">Wind</label><input id="windOn" type="checkbox" checked /></div>
+          <div class="row"><label for="windSpeed">Wind speed</label><input id="windSpeed" type="range" min="0" max="100" value="35" /><output id="windSpeedOut">35</output></div>
         </div>
 
-        <div class="map-layout">
-          <div id="legend" class="species-legend legend"></div>
-          <canvas id="mapCanvas"></canvas>
+        <div class="section" id="treeInfo">
+          <h2>Selected tree</h2>
+          <dl id="infoBody"><dt>—</dt><dd>click a tree</dd></dl>
         </div>
+      </aside>
+
+      <section class="panel bottom" id="bottomPanel">
+        <div>
+          <h2>Top-down map</h2>
+          <canvas id="miniMap"></canvas>
+        </div>
+        <div class="metricsWrap">
+          <h2>Stand metrics</h2>
+          <div class="metrics">
+            <div class="metric"><b id="mBA">—</b><span>Basal area m²/ha</span></div>
+            <div class="metric"><b id="mC">—</b><span>Carbon t/ha</span></div>
+            <div class="metric"><b id="mN">—</b><span>Trees / ha</span></div>
+            <div class="metric"><b id="mD">—</b><span>Mean DBH cm</span></div>
+            <div class="metric"><b id="mTV">—</b><span>Harvested timber m³</span></div>
+            <div class="metric"><b id="mTB">—</b><span>Harvested trunk biomass t</span></div>
+          </div>
+          <div class="legend" id="legend"></div>
+        </div>
+        <div>
+          <h2>Diameter class distribution</h2>
+          <canvas id="dbhChart"></canvas>
+        </div>
+      </section>
+
+      <!-- floating popup for the selected tree -->
+      <div id="treePopup" role="dialog" aria-live="polite">
+        <header>
+          <h3 id="popupTitle">Tree</h3>
+          <button class="close" id="popupClose" type="button" aria-label="Close">✕</button>
+        </header>
+        <dl id="popupBody"></dl>
       </div>
 
-      <!-- METRICS -->
-      <div class="metric-panel">
-        <h2>Stand metrics</h2>
-
-        <div id="metrics" class="metrics metrics-grid"></div>
-
-        <div id="fireRisk" class="risk-card"></div>
-      </div>
-
-      <!-- DBH CHART -->
-      <div class="chart-panel">
-        <h2>Diameter class distribution</h2>
-
-        <div id="dbhTabs" class="tabs"></div>
-        <canvas id="dbhCanvas"></canvas>
-      </div>
-
-    </section>
-
-    <!-- SITE COMPARISON -->
-    <div id="compareModal" class="modal">
-      <div class="modal-card">
-        <button class="popup-close" id="compareClose"
-          type="button">✕</button>
-        <h2>Site comparison</h2>
-        <div id="compareContent"></div>
+      <!-- metric scale bar (always visible) -->
+      <div id="scaleBar">
+        <svg width="120" height="16" viewBox="0 0 120 16" aria-hidden="true">
+          <line x1="4" y1="11" x2="116" y2="11" stroke="#eaf3ec" stroke-width="1.5" />
+          <line x1="4" y1="4" x2="4" y2="11" stroke="#eaf3ec" stroke-width="1.5" />
+          <line x1="32" y1="7" x2="32" y2="11" stroke="#9db3a6" stroke-width="1" />
+          <line x1="60" y1="6" x2="60" y2="11" stroke="#eaf3ec" stroke-width="1.2" />
+          <line x1="88" y1="7" x2="88" y2="11" stroke="#9db3a6" stroke-width="1" />
+          <line x1="116" y1="4" x2="116" y2="11" stroke="#eaf3ec" stroke-width="1.5" />
+        </svg>
+        <div>0 — 5 — 10 M</div>
       </div>
     </div>
 
-    <!-- HELP -->
-    <div id="helpModal" class="modal">
-      <div class="modal-card">
-        <button class="popup-close" id="helpClose"
-          type="button">✕</button>
-        <h2>foreVR guide</h2>
-
-        <p>
-          Upload inventory files to create stand/year states.
-          Select a stand and year, inspect the synchronized map
-          and 3D forest, then enter immersive VR.
-        </p>
-
-        <p>
-          In Terrain Walk mode the eye follows the terrain
-          continuously at 1.7 m above the surface.
-          Fly Over allows free vertical movement.
-        </p>
-
-        <p>
-          Click a tree in either 3D or sprite mode to highlight
-          the actual tree and open its data panel.
-        </p>
-      </div>
-    </div>
-
-    <!-- FOOTER -->
     <footer class="footer">
       <span>© 2026 foreVR</span>
-      <span>Developed by Irina Cristal</span>
-      <span>Version 2.0</span>
+      <span>Developed by Your Name</span>
+      <span>Version 1.0 – Built with A-Frame</span>
     </footer>
-
-  </div>
-</body>
 
     <!-- ==================== SCENE ==================== -->
     <a-scene
@@ -501,11 +340,896 @@
         <a-camera id="camera" position="0 1.7 0" look-controls="pointerLockEnabled: false"></a-camera>
       </a-entity>
     </a-scene>
-		<script defer src="js/01-core-data.js"></script>
-		<script defer src="js/02-models.js"></script>
-		<script defer src="js/03-visualization.js"></script>
-		<script defer src="js/04-metrics.js"></script>
-		<script defer src="js/05-vr-ui.js"></script>
-		<script defer src="js/06-main.js"></script>
+
+    <script type="module">
+      /* =====================================================================
+       * foreVR — single-file build. Modules are kept as clearly separated
+       * sections: terrain, speciesResolver, dataParser, tree-sprite,
+       * forestBuilder, terrain-walker, metrics, mini-map, diameter-chart, main.
+       * ===================================================================*/
+
+      /* ------------------------- terrain height field ------------------- */
+      // Deterministic pseudo-noise: sum of sines. Shared by terrain mesh,
+      // tree placement, rock placement and the camera walker.
+      const TERRAIN_SIZE = 220;
+      function terrainHeight(x, z) {
+        return (
+          2.6 * Math.sin(x * 0.035) * Math.cos(z * 0.031) +
+          1.4 * Math.sin(x * 0.081 + 1.7) * Math.cos(z * 0.068 - 0.6) +
+          0.6 * Math.sin((x + z) * 0.15 + 2.3)
+        );
+      }
+
+      AFRAME.registerComponent("noise-terrain", {
+        schema: { size: { default: 220 }, segments: { default: 120 } },
+        init() {
+          const { size, segments } = this.data;
+          const geo = new THREE.PlaneGeometry(size, size, segments, segments);
+          geo.rotateX(-Math.PI / 2);
+          const pos = geo.attributes.position;
+          const colors = [];
+          const low = new THREE.Color("#4c6b3c");
+          const high = new THREE.Color("#7fa05a");
+          for (let i = 0; i < pos.count; i += 1) {
+            const x = pos.getX(i);
+            const z = pos.getZ(i);
+            const y = terrainHeight(x, z);
+            pos.setY(i, y);
+            const t = THREE.MathUtils.clamp((y + 4) / 8, 0, 1);
+            const c = low.clone().lerp(high, t * 0.85 + Math.random() * 0.15);
+            colors.push(c.r, c.g, c.b);
+          }
+          geo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+          geo.computeVertexNormals();
+          const mat = new THREE.MeshStandardMaterial({
+            vertexColors: true, roughness: 1, metalness: 0, flatShading: false,
+          });
+          const mesh = new THREE.Mesh(geo, mat);
+          mesh.receiveShadow = true;
+          this.el.setObject3D("mesh", mesh);
+        },
+      });
+
+      /* ------------------------- speciesResolver ------------------------ */
+      // carbon (kg) = a * DBH(cm)^b  — simplified species allometry.
+      const SPECIES = {
+        // Provisional generic stem-density / form-factor values. Replace with local/species-specific data later.
+        pinus_sylvestris: { name: "Scots pine",  color: "#4f9e5c", crown: "#3f8f57", trunk: "#6b4b32", a: 0.0625, b: 2.42, ratio: 0.55, shape: "conic", woodDensity: 510, formFactor: 0.65 },
+        pinus_halepensis: { name: "Aleppo pine", color: "#7fbf6a", crown: "#6fae5f", trunk: "#7a5a3c", a: 0.0512, b: 2.38, ratio: 0.80, shape: "umbrella", woodDensity: 520, formFactor: 0.65 },
+        pinus_nigra:      { name: "Black pine",  color: "#2f7f52", crown: "#2c6f4a", trunk: "#5a4029", a: 0.0680, b: 2.40, ratio: 0.60, shape: "conic", woodDensity: 550, formFactor: 0.65 },
+        quercus_ilex:     { name: "Holm oak",    color: "#c9a227", crown: "#5d7f3a", trunk: "#6a5340", a: 0.1090, b: 2.30, ratio: 1.10, shape: "round", woodDensity: 750, formFactor: 0.50 },
+        abies_alba:       { name: "Silver fir",  color: "#3d8fa8", crown: "#357a63", trunk: "#5f4632", a: 0.0530, b: 2.45, ratio: 0.50, shape: "conic", woodDensity: 450, formFactor: 0.65 },
+        unknown:          { name: "Unknown",     color: "#9aa0a6", crown: "#5c7a52", trunk: "#5f4a35", a: 0.0700, b: 2.38, ratio: 0.70, shape: "round", woodDensity: 550, formFactor: 0.55 },
+      };
+      const ALIASES = {
+        PISY: "pinus_sylvestris", PSYL: "pinus_sylvestris", "SCOTS PINE": "pinus_sylvestris",
+        PIHA: "pinus_halepensis", "ALEPPO PINE": "pinus_halepensis",
+        PINI: "pinus_nigra", "BLACK PINE": "pinus_nigra",
+        QUIL: "quercus_ilex", "HOLM OAK": "quercus_ilex",
+        ABAL: "abies_alba", "SILVER FIR": "abies_alba",
+      };
+      function speciesKey(raw) {
+        const flat = String(raw || "").toUpperCase().trim().replace(/[\s-]+/g, "_");
+        if (SPECIES[flat.toLowerCase()]) return flat.toLowerCase();
+        const spaced = flat.replace(/_/g, " ");
+        if (ALIASES[flat]) return ALIASES[flat];
+        if (ALIASES[spaced]) return ALIASES[spaced];
+        return "unknown";
+      }
+      const speciesCfg = (raw) => SPECIES[speciesKey(raw)];
+      const displayName = (raw) => {
+        const k = speciesKey(raw);
+        return k === "unknown" ? String(raw || "Unknown").replace(/_/g, " ") : SPECIES[k].name;
+      };
+      const carbonKg = (raw, dbh) => { const c = speciesCfg(raw); return c.a * Math.pow(dbh, c.b); };
+
+      /* ------------------------- dataParser ----------------------------- */
+      const PLOT = 100;      // metres (1 ha working plot)
+      const MIN_SPACING = 1.5;
+
+      function splitLine(line, sep) {
+        const out = []; let cur = ""; let q = false;
+        for (let i = 0; i < line.length; i += 1) {
+          const ch = line[i];
+          if (ch === '"') { if (q && line[i + 1] === '"') { cur += '"'; i += 1; } else q = !q; }
+          else if (ch === sep && !q) { out.push(cur); cur = ""; }
+          else cur += ch;
+        }
+        out.push(cur);
+        return out.map((v) => v.trim());
+      }
+      const detectSep = (h) => [",", ";", "\t"].reduce((b, c) => (h.split(c).length > h.split(b).length ? c : b), ",");
+      const num = (v) => (v === undefined || v === "" ? NaN : Number(String(v).replace(",", ".")));
+
+      function randomPosition(placed, extent = PLOT) {
+        const half = extent / 2;
+        for (let i = 0; i < 250; i += 1) {
+          const x = Math.random() * extent - half;
+          const z = Math.random() * extent - half;
+          if (placed.every((p) => (p.x - x) ** 2 + (p.z - z) ** 2 >= MIN_SPACING ** 2)) return { x, z };
+        }
+        return { x: Math.random() * extent - half, z: Math.random() * extent - half };
+      }
+
+      function parseCSV(text) {
+        const lines = String(text).replace(/\r\n?/g, "\n").split("\n")
+          .filter((l) => l.trim() !== "" && !l.trim().startsWith("#"));
+        if (lines.length < 2) return { trees: [], errors: ["CSV contains no data rows."] };
+
+        const sep = detectSep(lines[0]);
+        const header = splitLine(lines[0], sep).map((h) => h.toLowerCase());
+        const idx = (n) => header.indexOf(n);
+        const iS = idx("species"), iD = idx("dbh"), iH = idx("height"), iX = idx("x"), iZ = idx("z");
+
+        const errors = [];
+        if (iS === -1) errors.push("Missing required column: species");
+        if (iD === -1) errors.push("Missing required column: dbh");
+        if (iH === -1) errors.push("Missing required column: height");
+        if (errors.length) return { trees: [], errors };
+
+        const trees = []; const placed = [];
+        const rawPositions = [];
+        lines.slice(1).forEach((line, i) => {
+          const c = splitLine(line, sep); const row = i + 2;
+          const species = (c[iS] || "").trim();
+          const dbh = num(c[iD]); const height = num(c[iH]);
+          if (!species) { errors.push(`Row ${row}: empty species.`); return; }
+          if (!Number.isFinite(dbh) || dbh <= 0 || dbh > 300) { errors.push(`Row ${row}: dbh out of range.`); return; }
+          if (!Number.isFinite(height) || height <= 0 || height > 120) { errors.push(`Row ${row}: height out of range.`); return; }
+          const x = iX === -1 ? NaN : num(c[iX]);
+          const z = iZ === -1 ? NaN : num(c[iZ]);
+          rawPositions.push({ row, species, dbh, height, x, z });
+        });
+
+        // The VR world uses a centred 100 x 100 m plot: [-50, +50] on X/Z.
+        // Accept both centred coordinates (-50..50) and common survey coordinates (0..100).
+        const finitePos = rawPositions.filter((r) => Number.isFinite(r.x) && Number.isFinite(r.z));
+        const zeroBased = finitePos.length > 0 && finitePos.every((r) => r.x >= 0 && r.x <= PLOT && r.z >= 0 && r.z <= PLOT);
+        rawPositions.forEach((r) => {
+          let x = r.x, z = r.z;
+          if (Number.isFinite(x) && Number.isFinite(z) && zeroBased) { x -= PLOT / 2; z -= PLOT / 2; }
+          if (!Number.isFinite(x) || !Number.isFinite(z) || Math.abs(x) > PLOT / 2 || Math.abs(z) > PLOT / 2) {
+            const p = randomPosition(placed); x = p.x; z = p.z;
+            if (Number.isFinite(r.x) && Number.isFinite(r.z)) errors.push(`Row ${r.row}: coordinates outside the 100 x 100 m plot; position regenerated.`);
+          }
+          const p = { x, z };
+          placed.push(p);
+          trees.push({ id: `tree-${trees.length}`, species: r.species, dbh: r.dbh, height: r.height, x, z });
+        });
+        return { trees, errors };
+      }
+
+      /* ------------------------- sample generator ----------------------- */
+      function generateStand(count) {
+        const keys = ["pinus_sylvestris", "pinus_halepensis", "pinus_nigra", "quercus_ilex", "abies_alba"];
+        const trees = []; const placed = [];
+        for (let i = 0; i < count; i += 1) {
+          const species = keys[Math.floor(Math.random() * keys.length)];
+          // log-normal DBH: median ~24 cm
+          const u = Math.max(1e-6, Math.random()), v = Math.max(1e-6, Math.random());
+          const g = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+          const dbh = Math.min(90, Math.max(6, Math.exp(3.18 + 0.42 * g)));
+          const height = Math.min(38, Math.max(3, 1.3 + 26 * (1 - Math.exp(-0.045 * dbh)) + (Math.random() - 0.5) * 2.5));
+          const p = randomPosition(placed);
+          placed.push(p);
+          trees.push({ id: `tree-${i}`, species, dbh, height, x: p.x, z: p.z });
+        }
+        return trees;
+      }
+
+      /* ------------------------- procedural sprites --------------------- */
+      // Placeholder billboard textures. Each species has a short forestry code
+      // (pinus_sylvestris -> pisy) and one texture per 10 cm diameter class, so
+      // the sprite name matches the future image file names, e.g. "pisy_20".
+      // Swapping in real PNGs later only means replacing spriteTexture().
+      function speciesCode(key) {
+        const [genus, species] = String(key).split("_");
+        return `${(genus || "xx").slice(0, 2)}${(species || "xx").slice(0, 2)}`.toLowerCase();
+      }
+      const DCLASSES = [10, 20, 30, 40, 50, 60];
+      function diameterClass(dbh) {
+        const c = Math.round(Math.max(5, Math.min(65, dbh)) / 10) * 10;
+        return Math.max(DCLASSES[0], Math.min(DCLASSES[DCLASSES.length - 1], c));
+      }
+      const spriteName = (key, dbh) => `${speciesCode(key)}_${diameterClass(dbh)}`;
+
+      const texCache = new Map();
+      function spriteTexture(key, dclass, lod) {
+        const id = `${speciesCode(key)}_${dclass}|${lod}`;
+        if (texCache.has(id)) return texCache.get(id);
+        const cfg = SPECIES[key];
+        const S = lod === "low" ? 128 : 512;
+        const cv = document.createElement("canvas");
+        cv.width = S; cv.height = S;
+        const g = cv.getContext("2d");
+        // Bigger diameter classes get a denser, broader crown.
+        const fat = (dclass - 10) / 50; // 0 … 1
+        const blobs = lod === "low" ? 12 : Math.round(60 + 60 * fat);
+
+        // trunk — width follows the diameter class
+        g.fillStyle = cfg.trunk;
+        const tw = S * (0.04 + 0.06 * fat);
+        g.fillRect(S / 2 - tw / 2, S * 0.55, tw, S * 0.45);
+
+        const blob = (cx, cy, r, color) => {
+          g.fillStyle = color;
+          g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
+        };
+        const base = new THREE.Color(cfg.crown);
+        for (let i = 0; i < blobs; i += 1) {
+          const t = i / blobs;
+          let cx, cy, r;
+          if (cfg.shape === "conic") {
+            cy = S * (0.06 + 0.62 * t);
+            const spread = S * (0.05 + (0.26 + 0.08 * fat) * t);
+            cx = S / 2 + (Math.random() - 0.5) * spread * 2;
+            r = S * (0.045 + 0.05 * t);
+          } else if (cfg.shape === "umbrella") {
+            const a = Math.random() * Math.PI;
+            cy = S * 0.32 - Math.sin(a) * S * 0.14 + (Math.random() - 0.5) * S * 0.05;
+            cx = S / 2 + Math.cos(a) * S * (0.30 + 0.10 * fat) * (0.4 + Math.random() * 0.6);
+            r = S * 0.06;
+          } else {
+            const a = Math.random() * Math.PI * 2;
+            const rad = Math.pow(Math.random(), 0.6);
+            cx = S / 2 + Math.cos(a) * rad * S * (0.36 + 0.08 * fat);
+            cy = S * 0.34 + Math.sin(a) * rad * S * 0.28;
+            r = S * 0.075;
+          }
+          const shade = base.clone();
+          shade.offsetHSL(0, 0, (Math.random() - 0.5) * 0.16 - (cx > S / 2 ? 0.03 : -0.02));
+          blob(cx, cy, r, `#${shade.getHexString()}`);
+        }
+        const tex = new THREE.CanvasTexture(cv);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.magFilter = THREE.LinearFilter;
+        tex.minFilter = THREE.LinearMipMapLinearFilter;
+        tex.generateMipmaps = true;
+        texCache.set(id, tex);
+        return tex;
+      }
+
+      const matCache = new Map();
+      function spriteMaterial(key, dclass, lod) {
+        const id = `${speciesCode(key)}_${dclass}|${lod}`;
+        if (!matCache.has(id)) {
+          matCache.set(id, new THREE.MeshStandardMaterial({
+            map: spriteTexture(key, dclass, lod),
+            transparent: true, alphaTest: 0.4, side: THREE.DoubleSide,
+            roughness: 0.95, metalness: 0,
+          }));
+        }
+        return matCache.get(id);
+      }
+      // One shared unit-plane geometry (4 vertices / 2 triangles), anchored at
+      // its base — every tree instance just scales it. Keeps draw setup cheap.
+      const UNIT_PLANE = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
+
+      /* ------------------------- tree-sprite component ------------------ */
+      const wind = { enabled: true, speed: 0.35 };
+      const LOD_DISTANCE = 70;
+
+      AFRAME.registerComponent("tree-sprite", {
+        schema: {
+          species: { type: "string", default: "unknown" },
+          dbh: { type: "number", default: 20 },
+          height: { type: "number", default: 12 },
+        },
+        init() {
+          const { species, dbh, height } = this.data;
+          this.key = speciesKey(species);
+          this.dclass = diameterClass(dbh);
+          const cfg = SPECIES[this.key];
+          const h = Math.max(1, height);
+          const w = Math.min(Math.max(0.09 * dbh + h * 0.12, h * 0.18), h * cfg.ratio);
+
+          this.lod = "high";
+          const mesh = new THREE.Mesh(UNIT_PLANE, spriteMaterial(this.key, this.dclass, "high"));
+          mesh.scale.set(w, h, 1);
+          mesh.castShadow = true;
+          this.el.setObject3D("mesh", mesh);
+          this.mesh = mesh;
+          this.el.dataset.spriteName = spriteName(this.key, dbh);
+          this.phase = Math.random() * Math.PI * 2;
+          this.swayAmp = 0.012 + 0.02 * (1 / Math.max(1, dbh / 25));
+          this.el.classList.add("clickable");
+        },
+        tick(time) {
+          const cam = this.el.sceneEl.camera;
+          if (!cam || !this.mesh) return;
+          const obj = this.el.object3D;
+          const cx = cam.matrixWorld.elements[12];
+          const cz = cam.matrixWorld.elements[14];
+          const dx = cx - obj.position.x;
+          const dz = cz - obj.position.z;
+          obj.rotation.y = Math.atan2(dx, dz); // yaw-only billboard
+
+          // LOD: swap to the cheap 128px texture beyond LOD_DISTANCE.
+          const far = dx * dx + dz * dz > LOD_DISTANCE * LOD_DISTANCE;
+          const want = far ? "low" : "high";
+          if (want !== this.lod) {
+            this.lod = want;
+            this.mesh.material = spriteMaterial(this.key, this.dclass, want);
+          }
+
+          // Wind sway (gentle lean around Z, pivot at the base).
+          obj.rotation.z = wind.enabled
+            ? Math.sin(time * 0.001 * (0.8 + wind.speed * 2) + this.phase) * this.swayAmp * (0.3 + wind.speed)
+            : 0;
+        },
+        remove() { this.el.removeObject3D("mesh"); },
+      });
+
+      /* ------------------------- tree-primitive component --------------- */
+      // Mode A: real 3D geometry from primitives. Conifers = cone crown on a
+      // tapered cylinder trunk, broadleaves = sphere crown, umbrella pines get
+      // a flattened sphere. Allometry: trunk diameter = DBH, crown height and
+      // width scale with tree height and the species crown ratio.
+      const trunkMatCache = new Map();
+      const crownMatCache = new Map();
+      const trunkMat = (key) => {
+        if (!trunkMatCache.has(key)) {
+          trunkMatCache.set(key, new THREE.MeshStandardMaterial({ color: SPECIES[key].trunk, roughness: 1, metalness: 0 }));
+        }
+        return trunkMatCache.get(key);
+      };
+      const crownMat = (key) => {
+        if (!crownMatCache.has(key)) {
+          crownMatCache.set(key, new THREE.MeshStandardMaterial({ color: SPECIES[key].crown, roughness: 0.9, metalness: 0, flatShading: true }));
+        }
+        return crownMatCache.get(key);
+      };
+      const GEO = {
+        trunk: new THREE.CylinderGeometry(0.38, 0.5, 1, 8).translate(0, 0.5, 0),
+        cone: new THREE.ConeGeometry(0.5, 1, 10).translate(0, 0.5, 0),
+        sphere: new THREE.SphereGeometry(0.5, 12, 10).translate(0, 0.5, 0),
+      };
+
+      AFRAME.registerComponent("tree-primitive", {
+        schema: {
+          species: { type: "string", default: "unknown" },
+          dbh: { type: "number", default: 20 },
+          height: { type: "number", default: 12 },
+        },
+        init() {
+          const { species, dbh, height } = this.data;
+          this.key = speciesKey(species);
+          const cfg = SPECIES[this.key];
+          const h = Math.max(1, height);
+          const d = Math.max(0.05, dbh / 100); // DBH in metres = trunk diameter
+          const conifer = cfg.shape === "conic";
+          const crownFrac = conifer ? 0.72 : 0.55;           // share of height as crown
+          const crownH = h * crownFrac;
+          const trunkH = h - crownH * (conifer ? 0.15 : 0.05);
+          const crownW = Math.max(d * 8, h * cfg.ratio * (conifer ? 0.55 : 0.8));
+
+          const group = new THREE.Group();
+          const trunk = new THREE.Mesh(GEO.trunk, trunkMat(this.key));
+          trunk.scale.set(d, trunkH, d);
+          trunk.castShadow = true; trunk.receiveShadow = true;
+          group.add(trunk);
+
+          const crown = new THREE.Mesh(conifer ? GEO.cone : GEO.sphere, crownMat(this.key));
+          if (conifer) {
+            crown.position.y = h - crownH;
+            crown.scale.set(crownW, crownH, crownW);
+          } else if (cfg.shape === "umbrella") {
+            crown.position.y = trunkH - crownH * 0.25;
+            crown.scale.set(crownW * 1.25, crownH * 0.65, crownW * 1.25);
+          } else {
+            crown.position.y = trunkH - crownH * 0.35;
+            crown.scale.set(crownW, crownH * 1.05, crownW);
+          }
+          crown.castShadow = true;
+          group.add(crown);
+
+          // conifers get a second, smaller cone for a layered silhouette
+          if (conifer) {
+            const top = new THREE.Mesh(GEO.cone, crownMat(this.key));
+            top.position.y = h - crownH * 0.42;
+            top.scale.set(crownW * 0.66, crownH * 0.52, crownW * 0.66);
+            top.castShadow = true;
+            group.add(top);
+          }
+
+          this.el.setObject3D("mesh", group);
+          this.group = group;
+          this.phase = Math.random() * Math.PI * 2;
+          this.swayAmp = 0.010 + 0.018 * (1 / Math.max(1, dbh / 25));
+          this.el.classList.add("clickable");
+        },
+        tick(time) {
+          const obj = this.el.object3D;
+          obj.rotation.z = wind.enabled
+            ? Math.sin(time * 0.001 * (0.8 + wind.speed * 2) + this.phase) * this.swayAmp * (0.3 + wind.speed)
+            : 0;
+        },
+        remove() { this.el.removeObject3D("mesh"); },
+      });
+
+      /* ------------------------- highlight component -------------------- */
+      // Selection feedback: slight scale-up plus an emissive tint on every
+      // material of the tree, restored when the highlight is removed.
+      AFRAME.registerComponent("tree-highlight", {
+        init() {
+          const obj = this.el.getObject3D("mesh");
+          if (!obj) return;
+          this.saved = [];
+          obj.traverse((n) => {
+            if (!n.isMesh) return;
+            const mat = n.material.clone();
+            this.saved.push({ node: n, material: n.material });
+            if (mat.emissive) { mat.emissive = new THREE.Color("#ffe66d"); mat.emissiveIntensity = 0.85; }
+            mat.color = new THREE.Color(mat.color).lerp(new THREE.Color("#fff3a8"), 0.45);
+            n.material = mat;
+          });
+          this.baseScale = obj.scale.clone();
+          obj.scale.multiplyScalar(1.12);
+          this.obj = obj;
+        },
+        remove() {
+          (this.saved || []).forEach(({ node, material }) => {
+            if (node.material && node.material.dispose) node.material.dispose();
+            node.material = material;
+          });
+          if (this.obj && this.baseScale) this.obj.scale.copy(this.baseScale);
+        },
+      });
+
+      /* ------------------------- forestBuilder -------------------------- */
+      function clearForest(container) { while (container.firstChild) container.removeChild(container.firstChild); }
+
+      function buildForest(container, trees, onSelect, mode = "sprites") {
+        clearForest(container);
+        const component = mode === "primitives" ? "tree-primitive" : "tree-sprite";
+        const frag = document.createDocumentFragment();
+        trees.forEach((t) => {
+          const el = document.createElement("a-entity");
+          el.setAttribute("id", t.id);
+          el.setAttribute("position", `${t.x} ${terrainHeight(t.x, t.z)} ${t.z}`);
+          el.setAttribute(component, { species: t.species, dbh: t.dbh, height: t.height });
+          el.classList.add("clickable");
+          Object.assign(el.dataset, {
+            species: t.species, speciesName: displayName(t.species),
+            dbh: t.dbh.toFixed(1), height: t.height.toFixed(1),
+            x: t.x.toFixed(2), z: t.z.toFixed(2),
+            sprite: spriteName(speciesKey(t.species), t.dbh),
+          });
+          el.addEventListener("click", () => onSelect(t));
+          frag.appendChild(el);
+        });
+        container.appendChild(frag);
+        return trees.length;
+      }
+
+      /* ------------------------- rocks ---------------------------------- */
+      function buildRocks(container, count = 70) {
+        while (container.firstChild) container.removeChild(container.firstChild);
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < count; i += 1) {
+          const x = (Math.random() - 0.5) * 150;
+          const z = (Math.random() - 0.5) * 150;
+          const s = 0.25 + Math.random() * 0.9;
+          const r = document.createElement("a-entity");
+          r.setAttribute("geometry", `primitive: dodecahedron; radius: ${s.toFixed(2)}`);
+          r.setAttribute("material", `shader: standard; color: #${(0.45 + Math.random() * 0.2) > 0.55 ? "8b8f8a" : "6f736e"}; roughness: 1`);
+          r.setAttribute("position", `${x} ${terrainHeight(x, z) + s * 0.35} ${z}`);
+          r.setAttribute("rotation", `${Math.random() * 90} ${Math.random() * 360} ${Math.random() * 90}`);
+          r.setAttribute("shadow", "cast: true; receive: true");
+          frag.appendChild(r);
+        }
+        container.appendChild(frag);
+      }
+
+      /* ------------------------- terrain-walker ------------------------- */
+      AFRAME.registerComponent("terrain-walker", {
+        schema: { eyeHeight: { default: 1.7 }, bounds: { default: 95 } },
+        tick() {
+          const p = this.el.object3D.position;
+          const b = this.data.bounds;
+          p.x = Math.min(b, Math.max(-b, p.x));
+          p.z = Math.min(b, Math.max(-b, p.z));
+          // Keep the rig on the exact same height field used by the terrain mesh.
+          // Add a tiny epsilon so floating-point/collision jitter cannot put the eye below the surface.
+          p.y = terrainHeight(p.x, p.z) + 0.03;
+          const cam = this.el.querySelector("a-camera");
+          if (cam) cam.object3D.position.y = this.data.eyeHeight;
+        },
+      });
+
+      /* ------------------------- metrics-calculator --------------------- */
+      // Generic provisional stem-volume model from DBH + height + form factor.
+      // DBH is converted from cm to m. Stem biomass = stem volume × wood density.
+      function stemVolumeM3(t) {
+        const cfg = speciesCfg(t.species);
+        const d = t.dbh / 100;
+        return Math.PI * (d * d) / 4 * t.height * cfg.formFactor;
+      }
+      function stemBiomassKg(t) {
+        return stemVolumeM3(t) * speciesCfg(t.species).woodDensity;
+      }
+
+      function computeMetrics(trees, harvested = []) {
+        const areaHa = (PLOT * PLOT) / 10000; // 1 ha
+        let ba = 0, carbon = 0, dbhSum = 0;
+        const classes = new Map();
+        trees.forEach((t) => {
+          ba += Math.PI * Math.pow(t.dbh / 200, 2);
+          carbon += carbonKg(t.species, t.dbh);
+          dbhSum += t.dbh;
+          const c = Math.floor(t.dbh / 5) * 5;
+          classes.set(c, (classes.get(c) || 0) + 1);
+        });
+        const harvestedVolume = harvested.reduce((sum, t) => sum + stemVolumeM3(t), 0);
+        const harvestedBiomass = harvested.reduce((sum, t) => sum + stemBiomassKg(t), 0);
+        const dist = [...classes.entries()].sort((a, b) => a[0] - b[0])
+          .map(([lo, n]) => ({ label: `${lo}–${lo + 5}`, lo, n }));
+        return {
+          basalArea: ba / areaHa,
+          carbon: carbon / 1000 / areaHa, // t C / ha
+          density: trees.length / areaHa,
+          meanDbh: trees.length ? dbhSum / trees.length : 0,
+          harvestedVolume,
+          harvestedBiomass,
+          dist,
+        };
+      }
+
+      /* ------------------------- canvas helpers ------------------------- */
+      function fitCanvas(cv) {
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const w = cv.clientWidth || 200, h = cv.clientHeight || 120;
+        cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+        const ctx = cv.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      /* ------------------------- mini-map ------------------------------- */
+      function drawMiniMap(cv, trees, rigPos, selected = null) {
+        const { ctx, w, h } = fitCanvas(cv);
+        ctx.clearRect(0, 0, w, h);
+        const pad = 10;
+        const size = Math.min(w, h) - pad * 2;
+        const ox = (w - size) / 2, oy = (h - size) / 2;
+        // Shared plot transform: world X -> map X; world Z -> map Y with -Z as north.
+        const toPxX = (v) => (v + PLOT / 2) / PLOT * size;
+        const toPxZ = (v) => (PLOT / 2 - v) / PLOT * size;
+
+        ctx.fillStyle = "rgba(20,40,28,.6)";
+        ctx.fillRect(ox, oy, size, size);
+        ctx.strokeStyle = "rgba(255,255,255,.18)";
+        ctx.strokeRect(ox, oy, size, size);
+
+        trees.forEach((t) => {
+          const cfg = speciesCfg(t.species);
+          ctx.fillStyle = cfg.color;
+          ctx.beginPath();
+          ctx.arc(ox + toPxX(t.x), oy + toPxZ(t.z), Math.max(1.1, t.dbh / 22), 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // selected tree: bigger, brighter dot with a ring
+        if (selected && trees.some((t) => t.id === selected.id)) {
+          const sx = ox + toPx(selected.x), sy = oy + toPx(selected.z);
+          ctx.fillStyle = "#ffe66d";
+          ctx.beginPath(); ctx.arc(sx, sy, Math.max(3.4, selected.dbh / 14), 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#ffe66d"; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.arc(sx, sy, Math.max(6.5, selected.dbh / 9), 0, Math.PI * 2); ctx.stroke();
+          ctx.lineWidth = 1;
+        }
+
+        // viewer
+        if (rigPos) {
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(ox + toPxX(rigPos.x), oy + toPxZ(rigPos.z), 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // north indicator + scale bar
+        ctx.fillStyle = "#eaf3ec"; ctx.font = "10px system-ui";
+        ctx.fillText("N", ox + size / 2 - 3, oy + 11);
+        ctx.beginPath(); ctx.moveTo(ox + size / 2, oy + 22); ctx.lineTo(ox + size / 2, oy + 13);
+        ctx.strokeStyle = "#eaf3ec"; ctx.stroke();
+        const bar = size / 4; // 25 m
+        ctx.beginPath(); ctx.moveTo(ox + 6, oy + size - 8); ctx.lineTo(ox + 6 + bar, oy + size - 8); ctx.stroke();
+        ctx.fillText("25 m", ox + 8, oy + size - 12);
+      }
+
+      /* ------------------------- diameter-chart ------------------------- */
+      function drawChart(cv, dist) {
+        const { ctx, w, h } = fitCanvas(cv);
+        ctx.clearRect(0, 0, w, h);
+        if (!dist.length) return;
+        const padL = 26, padB = 18, padT = 8, padR = 6;
+        const cw = w - padL - padR, ch = h - padB - padT;
+        const max = Math.max(...dist.map((d) => d.n));
+        const bw = cw / dist.length;
+
+        ctx.strokeStyle = "rgba(255,255,255,.18)";
+        ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ch); ctx.lineTo(padL + cw, padT + ch); ctx.stroke();
+        ctx.fillStyle = "#9db3a6"; ctx.font = "9px system-ui";
+        ctx.fillText(String(max), 4, padT + 8);
+        ctx.fillText("0", 14, padT + ch);
+
+        dist.forEach((d, i) => {
+          const bh = (d.n / max) * (ch - 4);
+          const x = padL + i * bw + bw * 0.15;
+          const bwid = bw * 0.7;
+          const grad = ctx.createLinearGradient(0, padT + ch - bh, 0, padT + ch);
+          grad.addColorStop(0, "#7fd8a0"); grad.addColorStop(1, "#2f7f52");
+          ctx.fillStyle = grad;
+          ctx.fillRect(x, padT + ch - bh, bwid, bh);
+          if (bw > 22) {
+            ctx.fillStyle = "#9db3a6";
+            ctx.fillText(String(d.lo), x, padT + ch + 11);
+          }
+        });
+      }
+
+      /* ------------------------- main ----------------------------------- */
+      const dom = {
+        scene: document.querySelector("a-scene"),
+        forest: document.querySelector("#forest"),
+        rocks: document.querySelector("#rocks"),
+        rig: document.querySelector("#camera-rig"),
+        sun: document.querySelector("#sun"),
+        sunDisc: document.querySelector("#sunDisc"),
+        sky: document.querySelector("#sky"),
+        drop: document.querySelector("#drop"),
+        input: document.querySelector("#csvInput"),
+        sample: document.querySelector("#sampleBtn"),
+        status: document.querySelector("#status"),
+        infoBody: document.querySelector("#infoBody"),
+        miniMap: document.querySelector("#miniMap"),
+        chart: document.querySelector("#dbhChart"),
+        legend: document.querySelector("#legend"),
+        popup: document.querySelector("#treePopup"),
+        popupTitle: document.querySelector("#popupTitle"),
+        popupBody: document.querySelector("#popupBody"),
+        popupClose: document.querySelector("#popupClose"),
+      };
+      // all = every tree from the inventory, trees = the standing (kept) trees.
+      const state = { all: [], trees: [], selected: null, mode: "sprites", label: "" };
+
+      function setStatus(msg, err = false) {
+        dom.status.textContent = msg;
+        dom.status.classList.toggle("status--error", err);
+      }
+
+      function renderLegend() {
+        const used = new Set(state.trees.map((t) => speciesKey(t.species)));
+        dom.legend.innerHTML = [...used]
+          .map((k) => `<span><i style="background:${SPECIES[k].color}"></i>${SPECIES[k].name}</span>`)
+          .join("");
+      }
+
+      function refreshAnalytics() {
+        const harvested = state.all.filter((t) => !state.trees.some((k) => k.id === t.id));
+        const m = computeMetrics(state.trees, harvested);
+        document.querySelector("#mBA").textContent = m.basalArea.toFixed(1);
+        document.querySelector("#mC").textContent = m.carbon.toFixed(1);
+        document.querySelector("#mN").textContent = Math.round(m.density);
+        document.querySelector("#mD").textContent = m.meanDbh.toFixed(1);
+        document.querySelector("#mTV").textContent = m.harvestedVolume.toFixed(2);
+        document.querySelector("#mTB").textContent = (m.harvestedBiomass / 1000).toFixed(2);
+        drawChart(dom.chart, m.dist);
+        drawMiniMap(dom.miniMap, state.trees, dom.rig.object3D.position, state.selected);
+        renderLegend();
+      }
+
+      /* ---- selection: side panel + floating popup + 3D highlight ---- */
+      function clearHighlight() {
+        if (!state.selected) return;
+        const el = document.getElementById(state.selected.id);
+        if (el && el.hasAttribute("tree-highlight")) el.removeAttribute("tree-highlight");
+      }
+
+      function hidePopup() {
+        clearHighlight();
+        state.selected = null;
+        dom.popup.classList.remove("open");
+        dom.infoBody.innerHTML = "<dt>—</dt><dd>click a tree</dd>";
+        refreshAnalytics();
+      }
+
+      function showInfo(t) {
+        clearHighlight();
+        state.selected = t;
+        const rows = [
+          ["Species", displayName(t.species)],
+          ["Code", t.species],
+          ["DBH", `${t.dbh.toFixed(1)} cm`],
+          ["Height", `${t.height.toFixed(1)} m`],
+          ["Carbon", `${carbonKg(t.species, t.dbh).toFixed(1)} kg C`],
+          ["Position", `x ${t.x.toFixed(1)} m, z ${t.z.toFixed(1)} m`],
+        ];
+        const html = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
+        dom.infoBody.innerHTML = html;
+        dom.popupTitle.textContent = displayName(t.species);
+        dom.popupBody.innerHTML = html;
+        dom.popup.classList.add("open");
+
+        const el = document.getElementById(t.id);
+        if (el) el.setAttribute("tree-highlight", "");
+        refreshAnalytics();
+      }
+      dom.popupClose.addEventListener("click", hidePopup);
+
+      /* ---- thinning: keep a share of the DBH distribution ---- */
+      const thinning = document.querySelector("#thinning");
+      const thinningOut = document.querySelector("#thinningOut");
+      const thinSummary = document.querySelector("#thinSummary");
+      const thinDirection = () => (document.querySelector("#thinAbove").checked ? "above" : "below");
+
+      function applyThinning({ rebuild = true } = {}) {
+        const pct = Number(thinning.value);
+        const total = state.all.length;
+        const remove = Math.round((pct / 100) * total);
+        // Sort a copy by DBH and drop `remove` trees from the chosen end.
+        const sorted = [...state.all].sort((a, b) => a.dbh - b.dbh);
+        const kept = thinDirection() === "below"
+          ? sorted.slice(remove)
+          : sorted.slice(0, total - remove);
+        const keptIds = new Set(kept.map((t) => t.id));
+        state.trees = state.all.filter((t) => keptIds.has(t.id));
+
+        thinningOut.textContent = `${pct}%`;
+        thinning.title = `${pct}% of trees removed (${thinDirection() === "below" ? "from below" : "from above"})`;
+        thinSummary.textContent = `${total - state.trees.length} of ${total} trees removed · ${state.trees.length} standing.`;
+
+        // Selected tree may have just been harvested.
+        if (state.selected && !keptIds.has(state.selected.id)) hidePopup();
+        if (rebuild) renderForest();
+      }
+
+      function renderForest() {
+        buildForest(dom.forest, state.trees, showInfo, state.mode);
+        if (state.selected) {
+          const el = document.getElementById(state.selected.id);
+          if (el) el.setAttribute("tree-highlight", "");
+        }
+        refreshAnalytics();
+      }
+
+      function setTrees(trees, label, errors = []) {
+        state.all = trees;
+        state.label = label;
+        hidePopup();
+        applyThinning({ rebuild: false });
+        renderForest();
+        setStatus(`${state.trees.length} trees · ${label}${errors.length ? ` · ${errors.length} rows skipped` : ""}`);
+        if (errors.length) console.warn("[foreVR] skipped rows:", errors);
+      }
+
+      thinning.addEventListener("input", () => applyThinning());
+      document.querySelectorAll('input[name="thinMode"]').forEach((r) =>
+        r.addEventListener("change", () => applyThinning()));
+
+      /* ---- visualisation mode toggle ---- */
+      const modeBtns = {
+        primitives: document.querySelector("#modePrimitives"),
+        sprites: document.querySelector("#modeSprites"),
+      };
+      function setMode(mode) {
+        state.mode = mode;
+        Object.entries(modeBtns).forEach(([k, btn]) => btn.setAttribute("aria-pressed", String(k === mode)));
+        renderForest(); // re-create the tree entities in place, data untouched
+      }
+      modeBtns.primitives.addEventListener("click", () => setMode("primitives"));
+      modeBtns.sprites.addEventListener("click", () => setMode("sprites"));
+
+      /* ---- info popups ---- */
+      document.querySelector("#uploadInfo").addEventListener("click", () => {
+        window.alert(
+          "The uploaded file should be a CSV or TXT containing columns: species, dbh (cm), height (m), x (m), y (m). " +
+          "If x and y are missing, they will be generated randomly."
+        );
+      });
+      document.querySelector("#thinInfo").addEventListener("click", () => {
+        window.alert(
+          "From below: removes smaller diameter trees first (low thinning). " +
+          "From above: removes larger diameter trees first (high thinning)."
+        );
+      });
+
+      function loadCSVText(text, label) {
+        const { trees, errors } = parseCSV(text);
+        if (!trees.length) { setStatus(errors[0] || "No valid trees found.", true); return; }
+        setTrees(trees, label, errors);
+      }
+
+      /* ---- file input + drag & drop ---- */
+      dom.drop.addEventListener("click", () => dom.input.click());
+      ["dragenter", "dragover"].forEach((ev) =>
+        dom.drop.addEventListener(ev, (e) => { e.preventDefault(); dom.drop.classList.add("hover"); }));
+      ["dragleave", "drop"].forEach((ev) =>
+        dom.drop.addEventListener(ev, (e) => { e.preventDefault(); dom.drop.classList.remove("hover"); }));
+      dom.drop.addEventListener("drop", async (e) => {
+        const file = e.dataTransfer?.files?.[0];
+        if (!file) return;
+        setStatus(`Reading ${file.name}…`);
+        try { loadCSVText(await file.text(), file.name); }
+        catch (err) { setStatus(`Could not read file: ${err.message}`, true); }
+      });
+      dom.input.addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        setStatus(`Reading ${file.name}…`);
+        try { loadCSVText(await file.text(), file.name); }
+        catch (err) { setStatus(`Could not read file: ${err.message}`, true); }
+        e.target.value = "";
+      });
+      // Prevent the browser navigating when a file misses the drop zone.
+      window.addEventListener("dragover", (e) => e.preventDefault());
+      window.addEventListener("drop", (e) => e.preventDefault());
+
+      /* ---- controls ---- */
+      const SAMPLE_TREES = 180; // trees per hectare in the generated stand
+      const regenerate = () => setTrees(generateStand(SAMPLE_TREES), "generated stand");
+      dom.sample.addEventListener("click", regenerate);
+
+      const sunAz = document.querySelector("#sunAz");
+      const sunEl = document.querySelector("#sunEl");
+      const skyColor = document.querySelector("#skyColor");
+      function updateSun() {
+        const az = Number(sunAz.value) * Math.PI / 180;
+        const elv = Number(sunEl.value) * Math.PI / 180;
+        const r = 140;
+        const x = r * Math.cos(elv) * Math.sin(az);
+        const y = r * Math.sin(elv);
+        const z = r * Math.cos(elv) * Math.cos(az);
+        dom.sun.setAttribute("position", `${x.toFixed(1)} ${y.toFixed(1)} ${z.toFixed(1)}`);
+        dom.sunDisc.setAttribute("position", `${(x * 1.6).toFixed(1)} ${(y * 1.6).toFixed(1)} ${(z * 1.6).toFixed(1)}`);
+        document.querySelector("#sunAzOut").textContent = `${sunAz.value}°`;
+        document.querySelector("#sunElOut").textContent = `${sunEl.value}°`;
+
+        // Warmer, dimmer light and a duskier sky at low elevations.
+        const t = Math.min(1, Math.max(0, Number(sunEl.value) / 60));
+        dom.sun.setAttribute("intensity", (0.35 + 0.95 * t).toFixed(2));
+        const warm = new THREE.Color("#ff9c52").lerp(new THREE.Color("#fff4dd"), t);
+        dom.sun.setAttribute("color", `#${warm.getHexString()}`);
+        const base = new THREE.Color(skyColor.value);
+        const dusk = base.clone().lerp(new THREE.Color("#2a2f4a"), 1 - t);
+        dom.sky.setAttribute("color", `#${dusk.getHexString()}`);
+        dom.scene.setAttribute("fog", { type: "exponential", color: `#${dusk.clone().lerp(new THREE.Color("#ffffff"), 0.25).getHexString()}`, density: 0.006 });
+      }
+      [sunAz, sunEl, skyColor].forEach((c) => c.addEventListener("input", updateSun));
+
+      const windOn = document.querySelector("#windOn");
+      const windSpeed = document.querySelector("#windSpeed");
+      const syncWind = () => {
+        wind.enabled = windOn.checked;
+        wind.speed = Number(windSpeed.value) / 100;
+        document.querySelector("#windSpeedOut").textContent = windSpeed.value;
+      };
+      windOn.addEventListener("change", syncWind);
+      windSpeed.addEventListener("input", syncWind);
+
+      /* ---- panel toggles ---- */
+      document.querySelector("#leftToggle").addEventListener("click", () => {
+        document.body.classList.toggle("left-collapsed");
+      });
+      document.querySelector("#bottomToggle").addEventListener("click", () => {
+        document.body.classList.toggle("bottom-collapsed");
+        const btn = document.querySelector("#bottomToggle");
+        btn.textContent = document.body.classList.contains("bottom-collapsed") ? "▴" : "▾";
+        setTimeout(refreshAnalytics, 320);
+      });
+
+      window.addEventListener("resize", () => refreshAnalytics());
+
+      /* ---- boot ---- */
+      function boot() {
+        buildRocks(dom.rocks, 70);
+        updateSun();
+        syncWind();
+        regenerate();
+        // Keep the mini-map viewer dot live.
+        setInterval(() => drawMiniMap(dom.miniMap, state.trees, dom.rig.object3D.position, state.selected), 250);
+      }
+      if (dom.scene.hasLoaded) boot();
+      else dom.scene.addEventListener("loaded", boot);
+    </script>
   </body>
 </html>
