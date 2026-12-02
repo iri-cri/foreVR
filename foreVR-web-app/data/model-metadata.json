@@ -1,0 +1,23 @@
+{
+  "ruiz_peinado_2011": {
+    "type": "biomass",
+    "source": "Ruiz-Peinado et al. 2011",
+    "doi": "10.5424/fs/2011201-11643",
+    "units": "kg",
+    "note": "Species-specific biomass component equations for ten Spanish softwoods."
+  },
+  "ruiz_peinado_2012": {
+    "type": "biomass",
+    "source": "Ruiz-Peinado et al. 2012",
+    "doi": "10.5424/fs/2112211-02193",
+    "units": "kg",
+    "note": "Species-specific biomass component equations for thirteen Spanish hardwoods."
+  },
+  "gonzalez_catalonia_2007": {
+    "type": "fire_probability",
+    "source": "González Olabarria et al. 2007",
+    "doi": "10.1051/forest:2007047",
+    "units": "probability",
+    "horizon_years": 12
+  }
+}

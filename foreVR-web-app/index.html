@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>foreVR — Immersive Forest Navigator</title>
+<meta name="description" content="Professional forest inventory visualization, analytics and WebXR exploration.">
+<script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
+<link rel="stylesheet" href="css/styles.css">
+
+</head>
+<body>
+
+
+	
+<div id="app" class="app">
+  <!-- <header class="topbar glass"> -->
+    <!-- <div class="brand"><span class="brand-mark">f</span><div><strong>foreVR</strong><small>Immersive Forest Visualization</small></div></div> -->
+    <!-- <div class="top-status"><span class="status-dot"></span><span id="sceneStatus">Ready</span></div> -->
+    <!-- <div class="top-actions"><button id="enterVR" class="icon-btn" title="Enter immersive headset VR">◉ VR</button><button id="helpBtn" class="icon-btn info-btn" data-tip="Open the application guide">i</button></div> -->
+  <!-- </header> -->
+  <div class="sidebar glass">
+	<div class="brand"><div>
+    <strong>fore<span style="color: #7fd8a0;">VR</span></strong><div><small>Immersive Forest Visualization</small><button id="helpBtn" class="info-btn" data-tip="Open the application guide">i</button></div></div></div>
+
+  <!-- <div class="brand"><span class="brand-mark">f</span><div><strong>foreVR</strong><small>Immersive Forest Visualization</small></div></div> -->
+    <div class="top-status section"><span class="status-dot"></span><span id="sceneStatus">Ready</span>
+    <div class="top-actions"><button id="enterVR" class="icon-btn" title="Enter immersive headset VR">◉ VR</button></div></div>
+
+    <section class="section first"><div class="section-title"><span>UPLOAD DATA</span><button class="info-btn" data-tip="Spanish National Forest Inventory plots are scaled to 1 ha stand level. Stand data should include tree-level information and are visualized directly.">i</button></div>
+      <label id="drop" class="dropzone" style="margin-top:7px"><input id="fileInput" type="file" accept=".csv,.txt,.json" multiple><span class="drop-icon">＋</span><b>Forest inventory plot</b><small>Stand · year · species · code · DBH · height · X · Y</small></label>
+      <label id="standDataDrop" class="dropzone" style="margin-top:7px"><input id="standDataFileInput" type="file" accept=".csv,.txt,.json"><span class="drop-icon">＋</span><b>Tree-level data</b><small>One file with all trees · minimum: species + DBH</small></label>
+      <button id="sampleBtn" class="secondary-btn">Generate sample stand</button>
+      <div id="uploadStatus" class="small-status">No inventory loaded</div>
+    </section>
+
+    <section class="section"><div class="section-title"><span>STAND</span><button class="info-btn" data-tip="Choose the active stand. All maps, metrics, trees and VR content follow the selected stand.">i</button></div>
+      <label class="field"><span>Stand</span><select id="standSelect"><option value="">No stands</option></select></label>
+      <label id="yearRow" class="field hidden"><span>Year</span><select id="yearSelect"></select></label>
+      <button id="compareBtn" class="secondary-btn">Compare sites</button>
+    </section>
+
+    <section class="section"><div class="section-title"><span>VISUALIZATION</span><button class="info-btn" data-tip="Switch between efficient billboard sprites and 3D tree geometry. Both modes use the same expanded tree population.">i</button></div>
+      <div class="segmented"><button data-tree-mode="primitives" class="active">3D trees</button><button data-tree-mode="sprites">Sprites</button></div>
+    </section>
+
+    <section class="section"><div class="section-title"><span>NAVIGATION</span><button class="info-btn" data-tip="Terrain mode keeps the eye exactly 1.7 m above the terrain. Fly mode releases vertical terrain following.">i</button></div>
+      <div class="segmented"><button data-nav-mode="terrain" class="active">Terrain walk</button><button data-nav-mode="fly">Fly over</button></div>
+      <div class="nav-hint">WASD / controller thumbstick · mouse look · R/F vertical in fly mode</div>
+      <button id="resetView" class="secondary-btn">Reset viewer position</button>
+    </section>
+
+    <section class="section"><div class="section-title"><span>TERRAIN</span><button class="info-btn" data-tip="Elevation controls terrain character only. It never sets viewer altitude. Viewer height is always terrain + 1.7 m in Terrain Walk mode.">i</button></div>
+      <label class="field"><span>Elevation <output id="elevationOut">950 m</output></span><input id="elevation" type="range" min="0" max="2500" value="950"></label>
+      <div class="terrain-chip"><span id="terrainType">Gentle terrain</span><span id="terrainRule">shape only</span></div>
+    </section>
+
+    <section class="section"><div class="section-title"><span>THINNING</span><button class="info-btn" data-tip="Apply low or high thinning to the analytical tree records. The map, 3D scene and metrics are rebuilt from the resulting stand.">i</button></div>
+      <div class="thin-row"><label><input type="radio" name="thinDir" value="below" checked> From below</label><label><input type="radio" name="thinDir" value="above"> From above</label></div>
+      <label class="field"><span>Removed <output id="thinOut">0%</output></span><input id="thin" type="range" min="0" max="100" value="0"></label>
+      <div id="thinLine" class="nav-hint">0 trees removed</div>
+    </section>
+	<div class="section"><div class="section-title">
+          <span>ENVIRONMENT</span><button class="info-btn" data-tip="Change sun position and sky color for day and season timing impression. Add wind speed for a more realistic effect">i</button></div>
+		          
+		  <label class="field" for="sunAz"><span>Sun azimuth<output id="sunAzOut">135°</output></span><input id="sunAz" type="range" min="0" max="360" value="135" /></label>
+          <label class="field" for="sunEl"><span>Sun elevation<output id="sunElOut">45°</output></span><input id="sunEl" type="range" min="2" max="88" value="45" /></label>
+          <label class="field" for="skyColor"><span>Sky colour<input id="skyColor" type="color" value="#87ceeb" /></label>
+          <label class="field" for="windOn">Wind<input id="windOn" type="checkbox" checked /></label>
+          <label class="field" for="windSpeed"><span>Wind speed<output id="windSpeedOut">35</output></span><input id="windSpeed" type="range" min="0" max="100" value="35" /></label>
+        </div>
+
+        <div class="section" id="treeInfo">
+          <h2>Selected tree</h2>
+          <dl id="infoBody"><dt>—</dt><dd>click a tree</dd></dl>
+        </div>
+	
+	
+  </div>
+
+  <main class="workspace">
+    <div class="viewer-card glass"><div class="viewer-overlay"><div class="viewer-title"><span class="live-pill">LIVE</span><span id="standTitle">Sample stand</span></div><div class="viewer-tools"><span id="navModeLabel">Terrain walk</span><span id="viewerCoords">x 0.0 · z 0.0</span></div></div>
+      <div id="treePopup" class="tree-popup"><button id="popupClose" class="popup-close">×</button><div id="popupCommon" class="popup-title">Tree</div><div id="popupSci" class="popup-sci"></div><div id="popupBody"></div></div>
+    </div>
+  </main>
+
+  <section class="analytics glass">
+    <div class="map-panel"><div class="panel-head"><span>Stand map</span><span class="muted" id="mapCount">0 visual trees</span></div><div class="map-layout"><div id="legend" class="species-legend"></div><canvas id="mapCanvas"></canvas></div></div>
+    <div class="metric-panel"><div class="panel-head"><span>Stand metrics</span><span class="muted">per hectare</span></div><div id="metrics" class="metrics-grid"></div><div id="fireRisk" class="risk-card"></div></div>
+    <div class="chart-panel"><div class="panel-head"><span>DBH class distribution</span><span class="muted">10 cm classes</span></div><div id="dbhTabs" class="tabs"></div><canvas id="dbhCanvas"></canvas></div>
+  </section>
+
+  <div id="compareModal" class="modal"><div class="modal-card glass"><button class="popup-close" id="compareClose">×</button><h2>Site comparison</h2><div id="compareContent"></div></div></div>
+  <div id="helpModal" class="modal"><div class="modal-card glass"><button class="popup-close" id="helpClose">×</button><h2>foreVR guide</h2><p>Upload forest inventory plot or tree-level data (species and DBH as minimum) in CSV format to create virtual 3D forest stands. Navigate the 3D forest using keyboard controls, or enter immersive VR.</p><p>Click a tree to retrieve tree-level information. Hover the grey <b>i</b> buttons for contextual help.</p><p>Change the environment in the left panel. Use the thinning option to remove percent of basal area from above or from below and inspect changes in the 3D viewer and in the bottom panel dashboard</p></div></div>
+
+  <a-scene id="scene" embedded renderer="antialias: true; colorManagement: true; physicallyCorrectLights: true" vr-mode-ui="enabled: true" cursor="rayOrigin: mouse" raycaster="objects: .clickable" shadow="type: pcfsoft" fog="type: exponential; color: #b8cbbf; density: .0035">
+    <a-sky id="sky" color="#9ec9dd" radius="450"></a-sky>
+    <a-light type="ambient" color="#dceee4" intensity="0.85"></a-light><a-light id="sun" type="directional" color="#fff5df" intensity="1.25" position="70 100 40" cast-shadow="true"></a-light>
+    <a-entity id="terrain"></a-entity><a-entity id="rocks"></a-entity><a-entity id="forest"></a-entity>
+    <a-entity id="cameraRig" position="0 0 0"><a-camera id="camera" position="0 1.7 0" cursor="rayOrigin: mouse" raycaster="objects: .clickable; far: 250" wasd-controls="acceleration:40;fly:false" look-controls="pointerLockEnabled:false"></a-camera></a-entity>
+    <a-entity laser-controls="hand:left" raycaster="objects:.clickable"></a-entity><a-entity laser-controls="hand:right" raycaster="objects:.clickable"></a-entity>
+  </a-scene>
+</div>
+<script defer src="js/01-core-data.js"></script>
+<script defer src="js/02-models.js"></script>
+<script defer src="js/03-visualization.js"></script>
+<script defer src="js/04-metrics.js"></script>
+<script defer src="js/05-vr-ui.js"></script>
+<script defer src="js/06-main.js"></script>
+</body>
+</html>

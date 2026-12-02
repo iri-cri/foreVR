@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>foreVR — VR Forest Stand Navigator</title>
+    <meta name="description" content="foreVR: a single-file WebVR forest stand navigator built with A-Frame 1.7.0 — CSV inventory, live metrics, mini-map and dynamic sky." />
+
+    <!-- A-Frame 1.7.0 (bundles three.js) -->
+    <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
+
+    <style>
+      :root {
+        --glass: rgba(10, 20, 16, 0.66);
+        --glass-2: rgba(255, 255, 255, 0.06);
+        --border: rgba(255, 255, 255, 0.16);
+        --ink: #eaf3ec;
+        --muted: #9db3a6;
+        --accent: #7fd8a0;
+        --warn: #ff9a8a;
+        --left-w: 320px;
+        --bottom-h: 250px;
+        --footer-h: 30px;
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0; height: 100%; overflow: hidden;
+        font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        color: var(--ink); background: #0b120f;
+      }
+      a-scene { position: fixed !important; inset: 0; }
+
+      /* ---------- shell ---------- */
+      .shell { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
+      .panel {
+        pointer-events: auto;
+        background: var(--glass);
+        border: 1px solid var(--border);
+        backdrop-filter: blur(12px) saturate(1.15);
+        -webkit-backdrop-filter: blur(12px) saturate(1.15);
+        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.38);
+      }
+
+      /* ---------- left ---------- */
+      .left {
+        position: absolute; top: 0; left: 0; bottom: var(--footer-h);
+        width: var(--left-w); padding: 14px; border-radius: 0 16px 16px 0;
+        display: flex; flex-direction: column; gap: 12px;
+        overflow-y: auto; transition: transform .28s ease;
+      }
+      body.left-collapsed .left { transform: translateX(calc(-1 * var(--left-w) - 4px)); }
+      .brand h1 { margin: 0; font-size: 22px; letter-spacing: .06em; font-weight: 650; }
+      .brand h1 span { color: var(--accent); }
+      .brand p { margin: 3px 0 0; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+
+      .toggle {
+        pointer-events: auto; position: absolute; z-index: 12;
+        border: 1px solid var(--border); background: var(--glass); color: var(--ink);
+        border-radius: 10px; cursor: pointer; font-size: 14px; padding: 6px 10px;
+        backdrop-filter: blur(10px);
+      }
+      #leftToggle { top: 12px; left: calc(var(--left-w) + 12px); transition: left .28s ease; }
+      body.left-collapsed #leftToggle { left: 12px; }
+      #bottomToggle { right: 12px; bottom: calc(var(--bottom-h) + var(--footer-h) + 12px); transition: bottom .28s ease; }
+      body.bottom-collapsed #bottomToggle { bottom: calc(var(--footer-h) + 12px); }
+
+      .section { border-top: 1px solid var(--glass-2); padding-top: 10px; }
+      .section h2 {
+        margin: 0 0 8px; font-size: 11px; letter-spacing: .12em;
+        text-transform: uppercase; color: var(--muted);
+      }
+      .drop {
+        border: 1px dashed var(--border); border-radius: 12px; padding: 16px 12px;
+        text-align: center; font-size: 12px; color: var(--muted); cursor: pointer;
+        transition: background .15s ease, border-color .15s ease, color .15s ease;
+      }
+      .drop.hover { background: rgba(127, 216, 160, .14); border-color: var(--accent); color: var(--ink); }
+      .btn {
+        display: block; width: 100%; margin-top: 8px; padding: 9px 12px;
+        border: 1px solid var(--border); border-radius: 10px; background: var(--accent);
+        color: #06251a; font-size: 13px; font-weight: 600; cursor: pointer;
+      }
+      .btn--ghost { background: transparent; color: var(--ink); }
+      .btn:hover { filter: brightness(1.08); }
+      .status { margin: 8px 0 0; font-size: 12px; color: var(--accent); }
+      .status--error { color: var(--warn); }
+      .hint { margin: 8px 0 0; font-size: 11px; line-height: 1.5; color: var(--muted); }
+
+      .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; font-size: 12px; }
+      .row label { color: var(--muted); flex: 0 0 auto; }
+      .row input[type="range"] { flex: 1; accent-color: var(--accent); }
+      .row output { min-width: 44px; text-align: right; font-variant-numeric: tabular-nums; }
+      input[type="color"] { width: 40px; height: 24px; border: 1px solid var(--border); background: none; border-radius: 6px; padding: 0; cursor: pointer; }
+      input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px; }
+
+      #treeInfo dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 5px 10px; font-size: 12.5px; }
+      #treeInfo dt { color: var(--muted); }
+      #treeInfo dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+      /* ---------- bottom ---------- */
+      /* Static bottom bar: fixed height, fixed column proportions (30/30/40),
+         nothing may grow the panel or push content upwards. */
+      .bottom {
+        position: absolute; left: 0; right: 0; bottom: var(--footer-h);
+        height: var(--bottom-h); min-height: var(--bottom-h); max-height: var(--bottom-h);
+        border-radius: 16px 16px 0 0; padding: 10px 14px 12px;
+        display: grid; grid-template-columns: 30% 30% 40%; grid-template-rows: 100%;
+        gap: 14px; overflow: hidden; align-items: stretch;
+        transition: transform .28s ease;
+      }
+      .bottom > div { min-width: 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+      body.bottom-collapsed .bottom { transform: translateY(calc(var(--bottom-h) + 6px)); }
+      .bottom h2 { margin: 0 0 6px; flex: 0 0 auto; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+      .bottom canvas { width: 100%; flex: 1 1 auto; min-height: 0; display: block; border-radius: 10px; background: rgba(0,0,0,.28); }
+      .metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; align-content: start; }
+      .metric { border: 1px solid var(--glass-2); border-radius: 10px; padding: 8px 10px; background: rgba(255,255,255,.04); }
+      .metric b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+      .metric span { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+      .legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 8px; font-size: 11px; color: var(--muted); }
+      .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+
+      /* No FPS/stats overlay in this build — A-Frame's stats panel is disabled. */
+      .rs-base { display: none !important; }
+
+      /* ---------- info icons ---------- */
+      .info-btn {
+        pointer-events: auto; display: inline-flex; align-items: center; justify-content: center;
+        width: 17px; height: 17px; margin-left: 6px; padding: 0; flex: 0 0 auto;
+        border-radius: 50%; border: 1px solid var(--border);
+        background: var(--glass-2); color: var(--accent);
+        font-size: 11px; font-weight: 700; line-height: 1; cursor: pointer;
+      }
+      .info-btn:hover { background: rgba(127, 216, 160, .22); color: var(--ink); }
+      .h-row { display: flex; align-items: center; }
+      .h-row h2 { margin: 0 0 8px; }
+      .h-row .info-btn { margin-bottom: 8px; }
+
+      /* ---------- mode toggle ---------- */
+      .seg { display: flex; gap: 6px; margin-bottom: 8px; }
+      .seg button {
+        flex: 1; padding: 7px 6px; font-size: 12px; cursor: pointer;
+        border: 1px solid var(--border); border-radius: 9px;
+        background: transparent; color: var(--muted);
+      }
+      .seg button[aria-pressed="true"] { background: var(--accent); color: #06251a; font-weight: 650; border-color: var(--accent); }
+      .radios { display: flex; align-items: center; gap: 12px; font-size: 12px; margin-bottom: 8px; color: var(--ink); }
+      .radios label { display: inline-flex; align-items: center; gap: 5px; color: var(--ink); }
+      input[type="radio"] { accent-color: var(--accent); }
+
+      /* ---------- selected-tree floating popup ---------- */
+      #treePopup {
+        pointer-events: auto; position: absolute; z-index: 14;
+        left: calc(var(--left-w) + 24px); top: 60px; width: 232px;
+        padding: 12px 14px; border-radius: 14px;
+        background: var(--glass); border: 1px solid var(--border);
+        backdrop-filter: blur(12px) saturate(1.15);
+        box-shadow: 0 18px 42px rgba(0,0,0,.42);
+        display: none;
+      }
+      #treePopup.open { display: block; }
+      #treePopup header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+      #treePopup h3 { margin: 0; font-size: 14px; font-weight: 650; }
+      #treePopup .close { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 15px; line-height: 1; }
+      #treePopup dl { margin: 8px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: 12.5px; }
+      #treePopup dt { color: var(--muted); }
+      #treePopup dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+      /* ---------- scale bar overlay ---------- */
+      #scaleBar {
+        position: absolute; z-index: 11; pointer-events: none;
+        right: 18px; bottom: calc(var(--bottom-h) + var(--footer-h) + 58px);
+        padding: 6px 10px 4px; border-radius: 10px;
+        background: rgba(10, 20, 16, .55); border: 1px solid var(--border);
+        font-size: 10px; letter-spacing: .08em; color: var(--ink); text-align: center;
+      }
+      #scaleBar svg { display: block; }
+
+      /* ---------- footer ---------- */
+      .footer {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 13;
+        height: var(--footer-h); display: flex; align-items: center; gap: 18px;
+        padding: 0 14px; background: rgba(6, 12, 10, .88);
+        border-top: 1px solid rgba(255,255,255,.08);
+        font-size: 10.5px; letter-spacing: .06em; color: rgba(157, 179, 166, .8);
+        pointer-events: none;
+      }
+      .footer span:last-child { margin-left: auto; }
+
+      @media (max-width: 900px) {
+        .bottom { grid-template-columns: 40% 60%; grid-template-rows: 50% 50%; }
+        .bottom .metricsWrap { grid-column: 1 / -1; }
+      }
+    </style>
+  
+  </head>
+
+  <body>
+    <!-- ==================== UI ==================== -->
+   
+<body>
+  <button id="leftToggle" class="toggle" type="button"
+    aria-label="Toggle control panel"
+    onclick="document.body.classList.toggle('left-collapsed')">☰</button>
+
+  <button id="bottomToggle" class="toggle" type="button"
+    aria-label="Toggle analytics panel"
+    onclick="document.body.classList.toggle('bottom-collapsed')">▾</button>
+
+  <div id="app" class="shell">
+
+    <!-- LEFT CONTROL PANEL -->
+    <aside class="panel left sidebar" id="leftPanel">
+
+      <div class="brand">
+        <h1>fore<span>VR</span></h1>
+        <p>Immersive Forest Visualization</p>
+        <div class="brand-actions">
+          <button id="enterVR" class="btn" type="button">◉ Enter VR</button>
+          <button id="helpBtn" class="info-btn" type="button"
+            data-tip="Open the application guide" title="Application guide">ⓘ</button>
+        </div>
+      </div>
+
+      <!-- INVENTORY DATA -->
+      <div class="section">
+        <div class="h-row">
+          <h2>Inventory data</h2>
+          <button class="info-btn" type="button"
+            data-tip="Upload forest inventory files">ⓘ</button>
+        </div>
+
+        <label id="drop" class="drop dropzone">
+          <input id="fileInput" type="file"
+            accept=".csv,.txt,.json" multiple hidden>
+          <span>＋</span><br>
+          <b>Forest inventory file</b><br>
+          <small>Stand · year · species · code · DBH · height · X/Y</small>
+        </label>
+
+        <label id="standDataDrop" class="drop dropzone">
+          <input id="standDataFileInput" type="file"
+            accept=".csv,.txt,.json" hidden>
+          <span>＋</span><br>
+          <b>Stand data</b><br>
+          <small>One file with all trees · minimum: species + DBH</small>
+        </label>
+
+        <button id="sampleBtn" class="btn btn--ghost secondary-btn"
+          type="button">Generate sample stand</button>
+
+        <p id="uploadStatus" class="status">No inventory loaded</p>
+      </div>
+
+      <!-- STAND SELECTION -->
+      <div class="section">
+        <h2>Stand selection</h2>
+
+        <div class="row">
+          <label for="standSelect">Stand</label>
+          <select id="standSelect">
+            <option value="">No stands</option>
+          </select>
+        </div>
+
+        <div id="yearRow" class="row hidden">
+          <label for="yearSelect">Year</label>
+          <select id="yearSelect"></select>
+        </div>
+
+        <button id="compareBtn" class="btn btn--ghost secondary-btn"
+          type="button">Compare sites</button>
+      </div>
+
+      <!-- VISUALIZATION -->
+      <div class="section">
+        <h2>Visualization mode</h2>
+
+        <div class="seg segmented" role="group">
+          <button data-tree-mode="primitives" type="button"
+            aria-pressed="true" class="active">3D trees</button>
+          <button data-tree-mode="sprites" type="button"
+            aria-pressed="false">Sprites</button>
+        </div>
+      </div>
+
+      <!-- NAVIGATION -->
+      <div class="section">
+        <h2>Navigation</h2>
+
+        <div class="seg segmented" role="group">
+          <button data-nav-mode="terrain" type="button"
+            class="active">Terrain walk</button>
+          <button data-nav-mode="fly" type="button">Fly over</button>
+        </div>
+
+        <p class="hint">
+          WASD / controller thumbstick · mouse look ·
+          R/F vertical in fly mode
+        </p>
+
+        <button id="resetView" class="btn btn--ghost secondary-btn"
+          type="button">Reset viewer position</button>
+      </div>
+
+      <!-- TERRAIN -->
+      <div class="section">
+        <h2>Terrain</h2>
+
+        <div class="row">
+          <label for="elevation">Elevation</label>
+          <input id="elevation" type="range"
+            min="0" max="2500" value="950">
+          <output id="elevationOut">950 m</output>
+        </div>
+
+        <div class="hint">
+          <span id="terrainType">Gentle terrain</span>
+          · <span id="terrainRule">shape only</span>
+        </div>
+      </div>
+
+      <!-- THINNING -->
+      <div class="section">
+        <h2>Thinning</h2>
+
+        <div class="radios">
+          <label>
+            <input type="radio" name="thinDir"
+              value="below" checked>
+            From below
+          </label>
+
+          <label>
+            <input type="radio" name="thinDir"
+              value="above">
+            From above
+          </label>
+        </div>
+
+        <div class="row">
+          <label for="thin">Removed</label>
+          <input id="thin" type="range"
+            min="0" max="100" value="0">
+          <output id="thinOut">0%</output>
+        </div>
+
+        <p id="thinLine" class="hint">0 trees removed</p>
+      </div>
+
+      <!-- SELECTED TREE INFORMATION -->
+      <div class="section" id="treeInfo">
+        <h2>Selected tree</h2>
+        <dl id="infoBody">
+          <dt>—</dt>
+          <dd>Click a tree</dd>
+        </dl>
+      </div>
+
+    </aside>
+
+    <!-- MAIN 3D VIEW -->
+    <main class="workspace">
+      <div class="viewer-card">
+
+        <div class="viewer-overlay">
+          <div class="viewer-title">
+            <span class="live-pill">LIVE</span>
+            <span id="standTitle">Sample stand</span>
+          </div>
+
+          <div class="viewer-tools">
+            <span id="navModeLabel">Terrain walk</span>
+            <span id="viewerCoords">x 0.0 · z 0.0</span>
+          </div>
+        </div>
+
+        <!-- TREE SELECTION POPUP -->
+        <div id="treePopup" class="openable">
+          <header>
+            <h3 id="popupCommon">Tree</h3>
+            <button id="popupClose" class="close popup-close"
+              type="button" aria-label="Close">✕</button>
+          </header>
+
+          <div id="popupSci" class="popup-sci"></div>
+          <dl id="popupBody"></dl>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- BOTTOM ANALYTICS PANEL -->
+    <section class="panel bottom analytics" id="bottomPanel">
+
+      <!-- MAP -->
+      <div class="map-panel">
+        <h2>Top-down map</h2>
+
+        <div class="panel-head">
+          <span class="muted" id="mapCount">0 visual trees</span>
+        </div>
+
+        <div class="map-layout">
+          <div id="legend" class="species-legend legend"></div>
+          <canvas id="mapCanvas"></canvas>
+        </div>
+      </div>
+
+      <!-- METRICS -->
+      <div class="metric-panel">
+        <h2>Stand metrics</h2>
+
+        <div id="metrics" class="metrics metrics-grid"></div>
+
+        <div id="fireRisk" class="risk-card"></div>
+      </div>
+
+      <!-- DBH CHART -->
+      <div class="chart-panel">
+        <h2>Diameter class distribution</h2>
+
+        <div id="dbhTabs" class="tabs"></div>
+        <canvas id="dbhCanvas"></canvas>
+      </div>
+
+    </section>
+
+    <!-- SITE COMPARISON -->
+    <div id="compareModal" class="modal">
+      <div class="modal-card">
+        <button class="popup-close" id="compareClose"
+          type="button">✕</button>
+        <h2>Site comparison</h2>
+        <div id="compareContent"></div>
+      </div>
+    </div>
+
+    <!-- HELP -->
+    <div id="helpModal" class="modal">
+      <div class="modal-card">
+        <button class="popup-close" id="helpClose"
+          type="button">✕</button>
+        <h2>foreVR guide</h2>
+
+        <p>
+          Upload inventory files to create stand/year states.
+          Select a stand and year, inspect the synchronized map
+          and 3D forest, then enter immersive VR.
+        </p>
+
+        <p>
+          In Terrain Walk mode the eye follows the terrain
+          continuously at 1.7 m above the surface.
+          Fly Over allows free vertical movement.
+        </p>
+
+        <p>
+          Click a tree in either 3D or sprite mode to highlight
+          the actual tree and open its data panel.
+        </p>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <span>© 2026 foreVR</span>
+      <span>Developed by Irina Cristal</span>
+      <span>Version 2.0</span>
+    </footer>
+
+  </div>
+</body>
+
+    <!-- ==================== SCENE ==================== -->
+    <a-scene
+      renderer="antialias: true; colorManagement: true"
+      fog="type: exponential; color: #aaccff; density: 0.006"
+      cursor="rayOrigin: mouse"
+      raycaster="objects: .clickable"
+    >
+      <a-sky id="sky" color="#87CEEB" radius="400"></a-sky>
+
+      <a-light id="ambient" type="ambient" color="#8fa6a0" intensity="0.85"></a-light>
+      <a-light
+        id="sun"
+        type="directional"
+        color="#fff4dd"
+        intensity="1.15"
+        position="60 90 40"
+        light="castShadow: true; shadowMapWidth: 2048; shadowMapHeight: 2048;
+               shadowCameraLeft: -80; shadowCameraRight: 80;
+               shadowCameraTop: 80; shadowCameraBottom: -80"
+      ></a-light>
+      <a-entity id="sunDisc" geometry="primitive: sphere; radius: 6" material="shader: flat; color: #fff3c4"></a-entity>
+
+      <a-entity id="terrain" noise-terrain="size: 220; segments: 120" shadow="receive: true"></a-entity>
+      <a-entity id="rocks"></a-entity>
+      <a-entity id="forest"></a-entity>
+
+      <a-entity id="camera-rig" terrain-walker="eyeHeight: 1.7" wasd-controls="acceleration: 45; fly: false" position="0 0 0">
+        <a-camera id="camera" position="0 1.7 0" look-controls="pointerLockEnabled: false"></a-camera>
+      </a-entity>
+    </a-scene>
+		<script defer src="js/01-core-data.js"></script>
+		<script defer src="js/02-models.js"></script>
+		<script defer src="js/03-visualization.js"></script>
+		<script defer src="js/04-metrics.js"></script>
+		<script defer src="js/05-vr-ui.js"></script>
+		<script defer src="js/06-main.js"></script>
+  </body>
+</html>
